@@ -1,0 +1,22 @@
+<tr>
+  <td>
+    <div class="user-cell">
+      <span class="avatar sm" aria-hidden="true">{{ u.initials }}</span>
+      <div>
+        <strong>{{ u.display_name }}</strong>{% if u.tg_user_id == user.tg_user_id %} <span class="muted small">(you)</span>{% endif %}
+        <div class="muted small">{{ u.email }}</div>
+      </div>
+    </div>
+  </td>
+  <td>{% for g in u.groups %}<span class="chip">{{ g }}</span>{% else %}<span class="muted">—</span>{% endfor %}</td>
+  <td>{{ u.last_location.place if u.last_location and u.last_location.place else '—' }}</td>
+  <td class="muted">{{ u.first_seen | date }}</td>
+  <td class="muted">{{ u.last_seen | relative }}</td>
+  <td>
+    <input type="hidden" name="tg_user_id" value="{{ u.tg_user_id }}">
+    <select name="role" aria-label="Role for {{ u.display_name }}" class="role-select role-{{ u.role.value }}"
+      hx-post="/admin/role" hx-trigger="change" hx-include="closest tr" hx-target="closest tr" hx-swap="outerHTML">
+      {% for r in Role %}<option value="{{ r.value }}"{% if u.role == r %} selected{% endif %}>{{ r.label }}</option>{% endfor %}
+    </select>
+  </td>
+</tr>

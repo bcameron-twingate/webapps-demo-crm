@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Admin · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Admin</h1>
+    <p class="muted">{{ total }} user{{ '' if total == 1 else 's' }}. New users arrive as Read only the first time Twingate lets them in.</p>
+  </div>
+</div>
+
+<div class="card flush">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>User</th><th>Twingate groups</th><th>Last location</th><th>First seen</th><th>Last seen</th><th>Role</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}{% include "admin/_user_row.html" %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pagination">
+  {% if page > 1 %}<a class="btn" href="/admin?page={{ page - 1 }}">&larr; Previous</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a class="btn" href="/admin?page={{ page + 1 }}">Next &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+
+<section class="card danger-zone">
+  <div>
+    <h2>Reset demo data</h2>
+    <p class="muted">Deletes every company and re-seeds the fake pipeline. Users and roles are kept.</p>
+  </div>
+  <button class="btn danger" type="button" hx-post="/admin/reset-demo" hx-target="#flash" hx-swap="innerHTML"
+    hx-confirm="Reset all companies to the demo seed?">Reset demo data</button>
+</section>
+{% endblock %}

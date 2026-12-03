@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ status }} · {{ app_name }}{% endblock %}
+{% block content %}
+<section class="card narrow center">
+  <h1>{% if status == 403 %}Not allowed{% elif status == 404 %}Not found{% else %}Something went wrong{% endif %}</h1>
+  <p>{{ message }}</p>
+  <a class="btn" href="/companies">Back to companies</a>
+</section>
+{% endblock %}

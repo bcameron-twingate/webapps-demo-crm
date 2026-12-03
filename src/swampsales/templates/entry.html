@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Welcome · {{ app_name }}{% endblock %}
+{% block content %}
+<section class="hero card">
+  <img class="hero-logo" src="/static/logo.svg" alt="" width="96" height="96">
+  <h1>{{ app_name }}</h1>
+  <p class="tagline">{{ app_tagline }}</p>
+  <div class="signed-in">
+    <span class="avatar lg" aria-hidden="true">{{ user.initials }}</span>
+    <div>
+      <div class="muted small">Authenticated via Twingate as</div>
+      <div class="signed-in-name">{{ identity.display_name }}</div>
+      <div class="muted">{{ identity.email }}</div>
+    </div>
+    <span class="badge role-{{ user.role.value }}">{{ user.role.label }}</span>
+  </div>
+  <p class="muted small">No password needed: the Twingate Gateway vouched for you with a signed token.</p>
+  <a class="btn primary lg" href="{{ next_url }}">Enter {{ app_name }}</a>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ c.name }} · {{ app_name }}{% endblock %}
+{% block content %}
+<a class="back" href="/companies">&larr; All companies</a>
+{% include "companies/_detail.html" %}
+
+{% if user.role.at_least(Role.editor) %}
+<dialog id="company-dialog" class="modal" aria-labelledby="company-dialog-title">
+  <div class="modal-head">
+    <h2 id="company-dialog-title">Edit company</h2>
+    <button type="button" class="icon-btn" data-close-dialog aria-label="Close">&times;</button>
+  </div>
+  <div id="company-dialog-body"><p class="muted">Loading…</p></div>
+</dialog>
+{% endif %}
+{% endblock %}

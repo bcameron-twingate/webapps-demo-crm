@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"{% if user and user.theme %} data-theme="{{ user.theme }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"(403|404|409|422)","swap":true,"error":true},{"code":"...","swap":false,"error":true}]}'>
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/companies">
+      <img src="/static/logo.svg" alt="" width="32" height="32">
+      <span class="brand-name">{{ app_name }}</span>
+    </a>
+    {% if user %}
+    {% set path = request.url.path %}
+    <nav class="nav">
+      <a href="/companies" class="{{ 'active' if path.startswith('/companies') }}">Companies</a>
+      {% if user.role.at_least(Role.admin) %}
+      <a href="/admin" class="{{ 'active' if path.startswith('/admin') }}">Admin</a>
+      {% endif %}
+    </nav>
+    <div class="topbar-right">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light or dark mode" title="Toggle light or dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+      </button>
+      <a class="avatar" href="/profile" title="{{ user.display_name }} — profile" aria-label="Your profile">{{ user.initials }}</a>
+    </div>
+    {% endif %}
+  </header>
+  <div id="flash" class="flash-area" aria-live="polite"></div>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Not authorized · {{ app_name }}</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="block-body">
+  <main class="block-card">
+    <img class="block-logo" src="/static/logo.svg" alt="" width="64" height="64">
+    <h1>You're not authorized to access {{ app_name }}</h1>
+    <p>{{ app_name }} is only available through Twingate. Connect with the Twingate Client and open this page again.</p>
+    <p class="muted">If you're already connected, ask your administrator for access.</p>
+    <details class="tech">
+      <summary>Technical details</summary>
+      <p class="muted small">HTTP {{ status_code }} · checked {{ checked_at }}</p>
+      <div class="table-wrap">
+        <table class="table compact">
+          <thead><tr><th>Check</th><th>Name</th><th>Status</th><th>Detail</th></tr></thead>
+          <tbody>
+          {% for c in checks %}
+            <tr class="check-{{ c.status }}">
+              <td><code>{{ c.id }}</code></td>
+              <td>{{ c.label }}</td>
+              <td><span class="pill pill-{{ c.status }}">{{ c.status | replace('_', ' ') }}</span></td>
+              <td>{{ c.detail }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+</body>
+</html>

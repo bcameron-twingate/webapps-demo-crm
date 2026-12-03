@@ -1,0 +1,51 @@
+<section id="company-detail">
+  <div class="page-head">
+    <div>
+      <h1>{{ c.name }}</h1>
+      <p class="muted">
+        {{ c.industry }}{% if c.hq_city or c.hq_country %} · {{ c.hq_city }}{% if c.hq_city and c.hq_country %}, {% endif %}{{ c.hq_country }}{% endif %}
+        · <span class="badge stage-{{ c.deal_stage | lower }}">{{ c.deal_stage }}</span>
+      </p>
+    </div>
+    {% if user.role.at_least(Role.editor) %}
+    <div class="actions">
+      <button class="btn" type="button" data-open-dialog="company-dialog"
+        hx-get="/companies/{{ c.id }}/edit" hx-target="#company-dialog-body" hx-swap="innerHTML">Edit</button>
+      <button class="btn danger" type="button" hx-delete="/companies/{{ c.id }}"
+        hx-confirm="Delete {{ c.name }}? This can't be undone.">Delete</button>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="stats">
+    <div class="stat card"><div class="muted small">Deal value</div><div class="stat-value">{{ c.deal_value | money }}</div></div>
+    <div class="stat card"><div class="muted small">Annual revenue</div><div class="stat-value">{{ c.annual_revenue | money }}</div></div>
+    <div class="stat card"><div class="muted small">Employees</div><div class="stat-value">{{ '{:,}'.format(c.employees) }}</div></div>
+  </div>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>Company</h2>
+      <dl class="kv">
+        <dt>Website</dt><dd>{% if c.website %}<a href="{{ c.website }}" rel="noopener noreferrer" target="_blank">{{ c.website }}</a>{% else %}—{% endif %}</dd>
+        <dt>Industry</dt><dd>{{ c.industry }}</dd>
+        <dt>Headquarters</dt><dd>{{ c.hq_city or '—' }}{% if c.hq_country %}, {{ c.hq_country }}{% endif %}</dd>
+        <dt>Account owner</dt><dd>{{ c.account_owner or '—' }}</dd>
+      </dl>
+    </section>
+    <section class="card">
+      <h2>Primary contact</h2>
+      <dl class="kv">
+        <dt>Name</dt><dd>{{ c.contact_name or '—' }}</dd>
+        <dt>Email</dt><dd>{% if c.contact_email %}<a href="mailto:{{ c.contact_email }}">{{ c.contact_email }}</a>{% else %}—{% endif %}</dd>
+        <dt>Phone</dt><dd>{{ c.contact_phone or '—' }}</dd>
+      </dl>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Notes</h2>
+    <p class="notes">{{ c.notes or 'No notes yet.' }}</p>
+  </section>
+  <p class="muted small">Created {{ c.created_at | date }} · Updated {{ c.updated_at | relative }} by {{ c.updated_by }}</p>
+</section>

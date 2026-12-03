@@ -1,0 +1,9 @@
+<tr{% if new %} class="row-new"{% endif %}>
+  <td><a class="strong" href="/companies/{{ c.id }}">{{ c.name }}</a></td>
+  <td>{{ c.industry }}</td>
+  <td>{{ c.hq_city }}{% if c.hq_city and c.hq_country %}, {% endif %}{{ c.hq_country }}</td>
+  <td><span class="badge stage-{{ c.deal_stage | lower }}">{{ c.deal_stage }}</span></td>
+  <td class="num">{{ c.deal_value | money }}</td>
+  <td>{{ c.account_owner }}</td>
+  <td class="muted">{{ c.updated_at | date }}</td>
+</tr>

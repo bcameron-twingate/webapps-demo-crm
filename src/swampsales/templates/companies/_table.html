@@ -1,0 +1,27 @@
+<div class="card flush">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Company</th><th>Industry</th><th>HQ</th><th>Stage</th>
+          <th class="num">Deal value</th><th>Owner</th><th>Updated</th>
+        </tr>
+      </thead>
+      <tbody id="company-rows">
+        {% for c in companies %}{% include "companies/_row.html" %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if not companies %}<p class="empty">No companies yet.</p>{% endif %}
+</div>
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pagination">
+  {% if page > 1 %}
+  <a class="btn" href="/companies?page={{ page - 1 }}" hx-get="/companies?page={{ page - 1 }}" hx-target="#company-table" hx-push-url="true">&larr; Previous</a>
+  {% endif %}
+  <span class="muted">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}
+  <a class="btn" href="/companies?page={{ page + 1 }}" hx-get="/companies?page={{ page + 1 }}" hx-target="#company-table" hx-push-url="true">Next &rarr;</a>
+  {% endif %}
+</nav>
+{% endif %}

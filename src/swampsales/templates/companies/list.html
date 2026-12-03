@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Companies · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Sales targets</h1>
+    <p class="muted">{{ total }} compan{{ 'y' if total == 1 else 'ies' }} in the pipeline</p>
+  </div>
+  {% if user.role.at_least(Role.editor) %}
+  <button class="btn primary" type="button" data-open-dialog="company-dialog">
+    <span aria-hidden="true">+</span> Add company
+  </button>
+  {% else %}
+  <span class="muted small">Read-only access</span>
+  {% endif %}
+</div>
+
+<div id="company-table">
+  {% include "companies/_table.html" %}
+</div>
+
+{% if user.role.at_least(Role.editor) %}
+<dialog id="company-dialog" class="modal" data-pristine aria-labelledby="company-dialog-title">
+  <div class="modal-head">
+    <h2 id="company-dialog-title">Add company</h2>
+    <button type="button" class="icon-btn" data-close-dialog aria-label="Close">&times;</button>
+  </div>
+  {% with form={}, errors={}, company_id=None %}{% include "companies/_form.html" %}{% endwith %}
+</dialog>
+{% endif %}
+{% endblock %}

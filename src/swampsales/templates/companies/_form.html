@@ -1,0 +1,53 @@
+{% macro field(name, label, type="text", required=false, wide=false, attrs="") -%}
+<label class="field{% if wide %} wide{% endif %}{% if errors.get(name) %} invalid{% endif %}">
+  <span>{{ label }}{% if required %} <em aria-hidden="true">*</em>{% endif %}</span>
+  <input type="{{ type }}" name="{{ name }}" value="{{ form.get(name, '') }}"{% if required %} required{% endif %} {{ attrs | safe }}>{# attrs: template literals only #}
+  {% if errors.get(name) %}<small class="field-error">{{ errors[name] }}</small>{% endif %}
+</label>
+{%- endmacro %}
+<form id="company-form" class="form-grid"
+  {% if company_id %}hx-put="/companies/{{ company_id }}" hx-target="#company-detail" hx-swap="outerHTML"
+  {% else %}hx-post="/companies" hx-target="#company-rows" hx-swap="afterbegin"{% endif %}>
+  {% if errors %}<p class="form-error-summary wide">Please fix the highlighted fields.</p>{% endif %}
+
+  {{ field("name", "Company name", required=true, wide=true, attrs='maxlength="120"') }}
+
+  <label class="field{% if errors.get('industry') %} invalid{% endif %}">
+    <span>Industry <em aria-hidden="true">*</em></span>
+    <select name="industry" required>
+      <option value="">Choose…</option>
+      {% for i in INDUSTRIES %}<option{% if form.get('industry') == i %} selected{% endif %}>{{ i }}</option>{% endfor %}
+    </select>
+    {% if errors.get('industry') %}<small class="field-error">{{ errors['industry'] }}</small>{% endif %}
+  </label>
+
+  <label class="field{% if errors.get('deal_stage') %} invalid{% endif %}">
+    <span>Deal stage</span>
+    <select name="deal_stage">
+      {% for s in DEAL_STAGES %}<option{% if form.get('deal_stage', 'Prospect') == s %} selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+    {% if errors.get('deal_stage') %}<small class="field-error">{{ errors['deal_stage'] }}</small>{% endif %}
+  </label>
+
+  {{ field("website", "Website", type="url", attrs='placeholder="https://"') }}
+  {{ field("account_owner", "Account owner") }}
+  {{ field("hq_city", "HQ city") }}
+  {{ field("hq_country", "HQ country") }}
+  {{ field("employees", "Employees", type="number", attrs='min="0" step="1"') }}
+  {{ field("annual_revenue", "Annual revenue (USD)", type="number", attrs='min="0" step="1"') }}
+  {{ field("deal_value", "Deal value (USD)", type="number", attrs='min="0" step="1"') }}
+  {{ field("contact_name", "Primary contact") }}
+  {{ field("contact_email", "Contact email", type="email") }}
+  {{ field("contact_phone", "Contact phone", type="tel") }}
+
+  <label class="field wide{% if errors.get('notes') %} invalid{% endif %}">
+    <span>Notes</span>
+    <textarea name="notes" rows="3" maxlength="2000">{{ form.get('notes', '') }}</textarea>
+    {% if errors.get('notes') %}<small class="field-error">{{ errors['notes'] }}</small>{% endif %}
+  </label>
+
+  <div class="form-actions wide">
+    <button type="button" class="btn" data-close-dialog>Cancel</button>
+    <button type="submit" class="btn primary">{{ 'Save changes' if company_id else 'Add company' }}</button>
+  </div>
+</form>

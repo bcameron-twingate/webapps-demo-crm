@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Profile · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="profile-head">
+    <span class="avatar xl" aria-hidden="true">{{ user.initials }}</span>
+    <div>
+      <h1>{{ user.display_name }}</h1>
+      <div class="muted">{{ user.email }}</div>
+    </div>
+    <span class="badge role-{{ user.role.value }}">{{ user.role.label }}</span>
+  </div>
+</div>
+<p class="muted small">Read only. Identity comes from your Twingate Gateway Access Token; your role is set by a {{ app_name }} admin.</p>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Twingate identity</h2>
+    <dl class="kv">
+      <dt>First name</dt><dd>{{ identity.first_name or '—' }}</dd>
+      <dt>Last name</dt><dd>{{ identity.last_name or '—' }}</dd>
+      <dt>Email</dt><dd>{{ identity.email }}</dd>
+      <dt>User id</dt><dd><code>{{ identity.user_id }}</code></dd>
+      <dt>Groups</dt>
+      <dd>{% for g in identity.groups %}<span class="chip">{{ g }}</span>{% else %}—{% endfor %}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Device</h2>
+    <dl class="kv">
+      <dt>Device id</dt><dd>{% if identity.device_id %}<code>{{ identity.device_id }}</code>{% else %}—{% endif %}</dd>
+      {% set loc = identity.location %}
+      <dt>Location</dt><dd>{{ loc.place if loc and loc.place else '—' }}</dd>
+      <dt>Coordinates</dt><dd>{% if loc and loc.lat is not none %}{{ '%.2f' % loc.lat }}, {{ '%.2f' % loc.lon }}{% else %}—{% endif %}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Access token</h2>
+    <dl class="kv">
+      <dt>Issued</dt><dd>{{ identity.iat | utc }} <span class="muted">({{ identity.iat | relative }})</span></dd>
+      <dt>Expires</dt><dd>{{ identity.exp | utc }} <span class="muted">({{ identity.exp | relative }})</span></dd>
+      <dt>Resource</dt><dd>{{ identity.resource_address or '—' }}</dd>
+      <dt>Resource id</dt><dd><code>{{ identity.resource_id or '—' }}</code></dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>{{ app_name }} account</h2>
+    <dl class="kv">
+      <dt>Role</dt><dd>{{ user.role.label }}</dd>
+      <dt>First seen</dt><dd>{{ user.first_seen | utc }}</dd>
+      <dt>Last seen</dt><dd>{{ user.last_seen | utc }}</dd>
+      <dt>Theme</dt><dd>{{ user.theme or 'system' }}</dd>
+    </dl>
+  </section>
+</div>
+{% endblock %}
