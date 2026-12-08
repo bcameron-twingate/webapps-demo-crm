@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "swampsales"
-version = "0.1.0"
+version = "0.1.1"
 description = "SwampSales: a sample CRM web app that authenticates users with the Twingate Gateway Access Token"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

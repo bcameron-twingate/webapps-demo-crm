@@ -36,7 +36,7 @@ Browser ─► Twingate Client ─► Twingate Gateway ─► TLS reverse proxy 
 On every request except `/healthz` and `/static`, the app checks:
 
 - the ES256 signature against your network's JWKS
-  (`https://<network>.twingate.com/api/v1/jwk/ec`);
+  (`https://<network>.<shard>.twingate.com/api/v1/jwk/ec`);
 - `iss`, `aud`, `exp` and `iat`, with 30 s leeway;
 - the payload `typ`, `ver` and `resource.type`;
 - `resource.id` against `GAT_EXPECTED_RESOURCE_ID`, so tokens for other web apps are rejected;
@@ -82,8 +82,9 @@ the Gateway trusts. The Gateway only sends `{{jwt}}` to an upstream it reaches o
 TLS, so the app cannot sit behind it on plain HTTP.
 
 1. **Run the container.** Use [docker-compose.yml](docker-compose.yml) with the variables in
-   [.env.example](.env.example). Set `TWINGATE_NETWORK` to your network name (the `<network>`
-   in `<network>.twingate.com`) and `BOOTSTRAP_ADMINS` to your email. Leave
+   [.env.example](.env.example). Set `TWINGATE_NETWORK` to your network name and
+   `TWINGATE_HOST` to the rest of your tenant URL: for `acme.us1.twingate.com` they are `acme`
+   and `us1.twingate.com`. Set `BOOTSTRAP_ADMINS` to your email. Leave
    `GAT_EXPECTED_RESOURCE_ID` empty for now. The container publishes no port; attach it to
    your reverse proxy's Docker network (`PROXY_NETWORK`).
 2. **Add the reverse proxy.** Create a host for the app's hostname with a valid certificate,
@@ -108,7 +109,7 @@ TLS, so the app cannot sit behind it on plain HTTP.
 | Variable | Default | Purpose |
 |---|---|---|
 | `TWINGATE_NETWORK` | required | Network name: expected `aud` and JWKS host |
-| `TWINGATE_HOST` | `twingate.com` | JWKS host and expected `iss` |
+| `TWINGATE_HOST` | `twingate.com` | Tenant URL after the network name, e.g. `us1.twingate.com`. JWKS host |
 | `GAT_EXPECTED_RESOURCE_ID` | unset | This app's resource id. Unset means tokens for other web apps pass |
 | `BOOTSTRAP_ADMINS` | empty | Comma-separated emails made Admin on first login only |
 | `APP_NAME` / `APP_TAGLINE` | `SwampSales` / `Deals with bite` | Branding |

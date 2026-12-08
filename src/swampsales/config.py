@@ -6,12 +6,24 @@ from pathlib import Path
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# Twingate host -> GAT `iss` value.
+# Twingate base domain -> GAT `iss` value. A regional shard host (`us1.twingate.com`) maps to
+# the issuer of its base domain.
 ISSUERS: dict[str, str] = {
     "twingate.com": "twingate",
 }
 
-_NETWORK_RE = re.compile(r"^[a-z0-9-]+$")
+_LABEL_RE = re.compile(r"^[a-z0-9-]+$")
+
+
+def _base_domain(host: str) -> str | None:
+    """Return the ISSUERS key `host` belongs to: the key itself or `<one label>.<key>`."""
+    for base in ISSUERS:
+        if host == base:
+            return base
+        shard, dot, rest = host.partition(".")
+        if dot and rest == base and _LABEL_RE.match(shard):
+            return base
+    return None
 
 
 class Settings(BaseSettings):
@@ -32,15 +44,18 @@ class Settings(BaseSettings):
     @field_validator("twingate_network")
     @classmethod
     def _check_network(cls, value: str) -> str:
-        if not _NETWORK_RE.match(value):
+        if not _LABEL_RE.match(value):
             raise ValueError("TWINGATE_NETWORK must match ^[a-z0-9-]+$")
         return value
 
     @field_validator("twingate_host")
     @classmethod
     def _check_host(cls, value: str) -> str:
-        if value not in ISSUERS:
-            raise ValueError(f"TWINGATE_HOST must be one of {sorted(ISSUERS)}")
+        value = value.strip().lower()
+        if _base_domain(value) is None:
+            raise ValueError(
+                f"TWINGATE_HOST must be one of {sorted(ISSUERS)} or <shard>.<one of those>"
+            )
         return value
 
     @field_validator("gat_expected_resource_id")
@@ -51,7 +66,9 @@ class Settings(BaseSettings):
     @property
     def issuer(self) -> str:
         """Expected `iss` claim for the configured host."""
-        return ISSUERS[self.twingate_host]
+        base = _base_domain(self.twingate_host)
+        assert base is not None
+        return ISSUERS[base]
 
     @property
     def jwks_url(self) -> str:
